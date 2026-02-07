@@ -1,66 +1,55 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Dashboard</h1>
-
-<div class="grid">
-    {% if current_sprint %}
-    <div class="card">
-        <div class="card-header">
-            <h2>Sprint {{ current_sprint.number }} <span class="lifecycle-indicator lifecycle-{{ current_sprint.lifecycle_state }}">{{ current_sprint.lifecycle_indicator }}</span>{% if ci_health and ci_health.state != "unknown" %}<span class="ci-indicator ci-{{ ci_health.state }}" title="CI: {{ ci_health.state }} ({{ ci_health.sha }})">{% if ci_health.state == "success" %}✓{% elif ci_health.state == "failure" %}✗{% elif ci_health.state == "running" %}⏳{% endif %}</span>{% endif %}</h2>
-            <span class="badge badge-open">Current</span>
-        </div>
-        <div class="grid" style="grid-template-columns: repeat(3, 1fr);">
-            <div class="stat">
-                <div class="stat-value">{{ current_sprint.open_count }}</div>
-                <div class="stat-label">Open</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value">{{ current_sprint.closed_count }}</div>
-                <div class="stat-label">Closed</div>
-            </div>
-            <div class="stat">
-                <div class="stat-value">{{ current_sprint.progress_pct }}%</div>
-                <div class="stat-label">Progress</div>
-            </div>
-        </div>
-        <div class="progress-bar">
-            <div class="progress-fill" style="width: {{ current_sprint.progress_pct }}%"></div>
-        </div>
-        <a href="{{ repo_url('/sprints/' ~ current_sprint.number) }}" style="color: var(--accent);">View details →</a>
-    </div>
-    {% endif %}
-
-    <div class="card">
-        <div class="card-header">
-            <h2>Ready Queue</h2>
-        </div>
-        <div class="stat">
-            <div class="stat-value">{{ ready_count }}</div>
-            <div class="stat-label">Issues ready for sprint</div>
-        </div>
-        <a href="{{ repo_url('/backlog') }}" style="color: var(--accent);">View backlog →</a>
-    </div>
+<div class="home-header">
+    <h1>Dashboard</h1>
+    <span class="auto-refresh-indicator" title="Auto-refreshes every 30s">
+        <span class="pulse-dot"></span>
+        Auto
+    </span>
 </div>
 
-<div class="card">
-    <div class="card-header">
-        <h2>Recent Sprints</h2>
-    </div>
-    <ul class="issue-list">
-        {% for sprint in sprints %}
-        <li class="issue-item">
-            <span class="issue-number">Sprint {{ sprint.number }} <span class="lifecycle-indicator lifecycle-{{ sprint.lifecycle_state }}">{{ sprint.lifecycle_indicator }}</span></span>
-            <span class="issue-title">{{ sprint.total }} issues</span>
-            <div class="progress-bar" style="width: 100px;">
-                <div class="progress-fill" style="width: {{ sprint.progress_pct }}%"></div>
-            </div>
-            <span>{{ sprint.progress_pct }}%</span>
-            <a href="{{ repo_url('/sprints/' ~ sprint.number) }}" style="color: var(--accent);">View</a>
-        </li>
-        {% else %}
-        <li class="empty-state">No sprints found</li>
-        {% endfor %}
-    </ul>
+<div id="home-content"
+     hx-get="{{ repo_url('') }}"
+     hx-trigger="every 30s"
+     hx-swap="innerHTML">
+    {% include "partials/home_content.html" %}
 </div>
+
+<style>
+    .home-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .home-header h1 {
+        margin: 0;
+    }
+
+    .auto-refresh-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        padding: 0.4rem 0.6rem;
+        background: var(--primary);
+        border-radius: 4px;
+    }
+
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--success);
+        border-radius: 50%;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+</style>
 {% endblock %}
