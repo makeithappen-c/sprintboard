@@ -186,18 +186,14 @@ class SprintDashClient:
 
     def remove_issue(self, sprint_number: int, issue_number: int) -> bool:
         try:
-            self._request(
-                "DELETE", f"/sprints/{sprint_number}/issues/{issue_number}"
-            )
+            self._request("DELETE", f"/sprints/{sprint_number}/issues/{issue_number}")
         except SprintDashError as e:
             if e.code == "connection_error" or e.status >= 500:
                 raise
             return False
         return True
 
-    def move_issue(
-        self, issue_number: int, from_sprint: int, to_sprint: int
-    ) -> bool:
+    def move_issue(self, issue_number: int, from_sprint: int, to_sprint: int) -> bool:
         try:
             self._request(
                 "POST",

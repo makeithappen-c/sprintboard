@@ -81,7 +81,9 @@ def _get_backend(args: argparse.Namespace) -> Backend:
     url = getattr(args, "url", None) or os.getenv("SPRINT_DASH_URL", "")
     db_path = getattr(args, "db", None) or os.getenv("SPRINT_DASH_DB", "")
 
-    owner = args.owner or os.getenv("SPRINT_DASH_OWNER", "") or os.getenv("GITEA_OWNER", "")
+    owner = (
+        args.owner or os.getenv("SPRINT_DASH_OWNER", "") or os.getenv("GITEA_OWNER", "")
+    )
     repo = args.repo or os.getenv("SPRINT_DASH_REPO", "") or os.getenv("GITEA_REPO", "")
 
     if not owner or not repo:
@@ -183,7 +185,9 @@ def cmd_sprint_show(args: argparse.Namespace) -> None:
         print(f"Sprint {sprint['number']}  [{sprint['status']}]")
         if sprint.get("goal"):
             print(f"Goal: {sprint['goal']}")
-        print(f"Start: {sprint.get('start_date') or '-'}  End: {sprint.get('end_date') or '-'}")
+        print(
+            f"Start: {sprint.get('start_date') or '-'}  End: {sprint.get('end_date') or '-'}"
+        )
         print(f"Issues ({len(issues)}): {', '.join(f'#{n}' for n in issues) or 'none'}")
         if start_snap:
             print(
@@ -246,9 +250,7 @@ def cmd_sprint_start(args: argparse.Namespace) -> None:
 
     try:
         if isinstance(backend, SprintDashClient):
-            result = backend.start_sprint(
-                args.number, start_date=args.start
-            )
+            result = backend.start_sprint(args.number, start_date=args.start)
         else:
             start_date = args.start or datetime.now(UTC).strftime("%Y-%m-%d")
             result = backend.start_sprint(args.number, start_date=start_date)
@@ -275,9 +277,7 @@ def cmd_sprint_close(args: argparse.Namespace) -> None:
 
     try:
         if isinstance(backend, SprintDashClient):
-            result = backend.close_sprint(
-                args.number, carry_over_to=carry_over_to
-            )
+            result = backend.close_sprint(args.number, carry_over_to=carry_over_to)
         else:
             issues = backend.get_issue_numbers(args.number)
             result = backend.close_sprint(
@@ -707,7 +707,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp_close = sprint_sub.add_parser("close", help="Close a sprint")
     sp_close.add_argument("number", type=_positive_int)
     sp_close.add_argument(
-        "--carry-over-to", type=_positive_int, help="Sprint number to carry open issues to"
+        "--carry-over-to",
+        type=_positive_int,
+        help="Sprint number to carry open issues to",
     )
     sp_close.set_defaults(func=cmd_sprint_close)
 
@@ -739,7 +741,9 @@ def build_parser() -> argparse.ArgumentParser:
     # issue remove
     is_remove = issue_sub.add_parser("remove", help="Remove issues from a sprint")
     is_remove.add_argument("sprint_number", type=_positive_int)
-    is_remove.add_argument("issues", type=_positive_int, nargs="+", help="Issue numbers")
+    is_remove.add_argument(
+        "issues", type=_positive_int, nargs="+", help="Issue numbers"
+    )
     is_remove.set_defaults(func=cmd_issue_remove)
 
     # issue move
@@ -747,7 +751,11 @@ def build_parser() -> argparse.ArgumentParser:
     is_move.add_argument("from_sprint", type=_positive_int, help="Source sprint number")
     is_move.add_argument("issues", type=_positive_int, nargs="+", help="Issue numbers")
     is_move.add_argument(
-        "--to", type=_positive_int, required=True, dest="to_sprint", help="Target sprint number"
+        "--to",
+        type=_positive_int,
+        required=True,
+        dest="to_sprint",
+        help="Target sprint number",
     )
     is_move.set_defaults(func=cmd_issue_move)
 
