@@ -181,5 +181,3 @@ uv run mypy app/                 # Type check
 - [teax](https://github.com/makeithappen-c/teax) — CLI companion for Gitea's `tea` command, filling feature gaps (issue editing, bulk operations, dependencies, epics)
 
 ## License
-
-MIT
